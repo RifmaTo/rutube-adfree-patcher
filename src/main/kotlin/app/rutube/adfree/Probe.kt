@@ -18,10 +18,23 @@ fun main(args: Array<String>) {
         clazz.methods.filter { isAdSelector(it, playlist.type) }
     }
     println("Video selectors: ${selectors.size}")
-    val selector = uniqueMatch(selectors, "Client video ad selector")
-    println("Playlist type: ${playlist.type}")
-    println("Selector: ${selector.definingClass}->${selector.name}(${selector.parameterTypes.joinToString("")})${selector.returnType}")
-    val opcodes = selector.implementation!!.instructions.joinToString(" ") { it.opcode.name }
-    println("Selector opcodes: $opcodes")
-    println("Review changed registers and branches before enabling this APK.")
+    if (selectors.size == 1) {
+        val selector = selectors.single()
+        println("Playlist type: ${playlist.type}")
+        println("Selector: ${selector.definingClass}->${selector.name}(${selector.parameterTypes.joinToString("")})${selector.returnType}")
+        val opcodes = selector.implementation!!.instructions.joinToString(" ") { it.opcode.name }
+        println("Selector opcodes: $opcodes")
+    } else if (selectors.isEmpty()) {
+        val branches = classes.flatMap { clazz ->
+            clazz.methods.flatMap { method ->
+                tvAdScheduleBranchCandidates(method, playlist.type).map { method to it }
+            }
+        }
+        println("TV ad schedule branches: ${branches.size}")
+        branches.forEach { (method, index) ->
+            println("TV branch: ${method.definingClass}->${method.name}(${method.parameterTypes.joinToString("")})${method.returnType} at instruction $index")
+        }
+    } else {
+        println("Review changed registers and branches before enabling this APK.")
+    }
 }

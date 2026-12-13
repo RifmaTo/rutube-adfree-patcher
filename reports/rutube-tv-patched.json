@@ -1,0 +1,14 @@
+{
+  "package": "ru.rutube.app",
+  "version": "31.22.0.TV-general",
+  "code": "412200002",
+  "sha256": "714051852fd8c32a3061bd159c70caffc2833300e54130c802ada19ad85621a5",
+  "certificates": [
+    "ad42b0b99bdcd7d14cc58d48372e8d884434ecff933c3583d7ed3a4220ed8678"
+  ],
+  "abis": ["arm64-v8a", "armeabi-v7a", "x86", "x86_64"],
+  "patch": "Disable client video ad scheduling",
+  "changedClasses": ["Ljl;"],
+  "launchValidation": "PASS on temporary Android TV 36 x86_64 emulator",
+  "playbackValidation": "NOT TESTED"
+}

@@ -2,7 +2,7 @@
 
 Локальный экспериментальный патчер Morphe для официального Android-приложения RUTUBE. Проект предназначен для личного использования и не распространяет оригинальные или модифицированные APK.
 
-> **Статус / Status:** mobile patch source and reproducible build are available. The Android TV target was inspected, but its selector fingerprint does not match the mobile implementation; a TV APK is therefore **not claimed as patched**.
+> **Статус / Status:** mobile and Android TV patch sources are available, and both local APK builds are reproducible. TV launch/playback still require device or TV-emulator validation.
 
 ## Русский
 
@@ -12,7 +12,7 @@
 - проверка package ID, versionName, versionCode, SHA-256, подписи и ABI;
 - локальная сборка `.mpp`, подпись APK и compatibility-check;
 - отчёт reverse engineering и журнал фактически выполненных проверок;
-- Android TV паспорт и причина, по которой мобильный fingerprint нельзя переносить автоматически.
+- отдельный Android TV fingerprint, локально подписанный TV APK и его паспорт.
 
 Оригинальные APK, модифицированные APK, ключи подписи, декомпиляции и временные файлы намеренно исключены через `.gitignore`.
 
@@ -54,9 +54,15 @@ node --test tests/cli.test.mjs
 
 5. Установите на отдельное устройство/эмулятор: `adb install artifacts/rutube-local.apk`. Для перехода с официальной подписи требуется удалить официальное приложение; собственный ключ нужно сохранить для обновлений.
 
+### Android TV
+
+Цель: `ru.rutube.app` · `31.22.0.TV-general` · versionCode `412200002`. Для TV найден отдельный однозначный fingerprint ветки `Ljl->c(...)`, выбирающей пустой `ce4` вместо рекламного scheduler `p6g`. Локально собранный APK: `artifacts/RUTUBE-31.22.0-TV-general-local.apk` (артефакты исключены из Git). Подробности и SHA-256 находятся в [reports/tv-status.md](reports/tv-status.md).
+
+Установка на TV выполняется тем же способом через `adb install`, но официальную версию с другой подписью нужно удалить. Если устройство использует split APK, сначала нужен отдельный паспорт набора split-файлов.
+
 ### Проверки и ограничения
 
-Сводка фактически выполненных тестов находится в [reports/verification.md](reports/verification.md), технический разбор — в [reports/reverse-engineering.md](reports/reverse-engineering.md). Полный 60-минутный прогон и подтверждение отсутствия рекламы на серверных потоках имеют статус **NOT TESTED**. На Android TV мобильный patch не переносится автоматически: требуется отдельный fingerprint и отдельная проверка воспроизведения.
+Сводка фактически выполненных тестов находится в [reports/verification.md](reports/verification.md), технический разбор — в [reports/reverse-engineering.md](reports/reverse-engineering.md). Полный 60-минутный прогон и подтверждение отсутствия рекламы на серверных потоках имеют статус **NOT TESTED**. Запуск и воспроизведение TV APK на Android TV пока имеют статус **NOT TESTED**.
 
 ## English
 
@@ -66,7 +72,7 @@ node --test tests/cli.test.mjs
 - checks for package ID, versionName, versionCode, SHA-256, signing certificate and ABIs;
 - reproducible local `.mpp` build, APK signing and compatibility checks;
 - reverse-engineering report and a factual verification log;
-- Android TV target metadata and the reason the mobile fingerprint is not reused automatically.
+- Android TV target metadata, the TV-specific fingerprint and the local build status.
 
 Original APKs, modified APKs, signing keys, decompilations and temporary files are deliberately excluded by `.gitignore`.
 
@@ -102,9 +108,13 @@ Build output: `build/libs/rutube-adfree-0.1.0.mpp`.
 4. Patch it with `node cli.mjs patch inputs/rustore-1.apk artifacts/rutube-local.apk` (add `--ad-id` for the optional advertising-ID patch).
 5. Install on a separate device/emulator using `adb install artifacts/rutube-local.apk`. Switching from the official signature requires uninstalling the official app; keep your private key for future updates.
 
+### Android TV
+
+Target: `ru.rutube.app` · `31.22.0.TV-general` · versionCode `412200002`. A separate unique fingerprint was found in `Ljl->c(...)`: it forces the TV branch that selects the empty `ce4` implementation instead of the ad scheduler `p6g`. The locally signed APK is `artifacts/RUTUBE-31.22.0-TV-general-local.apk` (artifacts are excluded from Git). See [reports/tv-status.md](reports/tv-status.md) for hashes and details.
+
 ### Verification and limitations
 
-See [reports/verification.md](reports/verification.md) for executed tests and [reports/reverse-engineering.md](reports/reverse-engineering.md) for the analysis. The 60-minute run and server-side ad absence are **NOT TESTED**. The Android TV APK was inspected, but the mobile selector fingerprint does not match it, so no TV APK is presented as patched.
+See [reports/verification.md](reports/verification.md) for executed tests and [reports/reverse-engineering.md](reports/reverse-engineering.md) for the analysis. The 60-minute run and server-side ad absence are **NOT TESTED**. TV launch and playback on a real Android TV device/emulator are also **NOT TESTED**.
 
 ## License and responsible use
 
