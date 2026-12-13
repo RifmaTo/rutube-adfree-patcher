@@ -118,7 +118,7 @@ function main([command, first, second, ...flags]) {
             if (!compatible(info)) {
                 throw new Error(`Unsupported verified input: ${info.package} ${info.version} (${info.code}), SHA-256 ${info.sha256}.`);
             }
-            const patches = ['Disable client video ad scheduling'];
+            const patches = ['Disable client video ad scheduling', 'Disable banner ad surfaces'];
             if (flags.includes('--ad-id')) patches.push('Remove advertising ID permissions');
             console.log(run(java, ['-jar', morphe, 'patch', '-p', bundle,
                 ...patches.flatMap(name => ['-e', name]), '--exclusive', '--validate',

@@ -20,7 +20,13 @@
 
 `ru.rutube.app` · `31.22.0-rustore` · versionCode `312200002`.
 
-Патч удаляет клиентское расписание video ads, если однозначно найден устойчивый fingerprint. Опциональный флаг `--ad-id` удаляет рекламный идентификатор из клиентской конфигурации. DRM, платный контент, подписки и серверная авторизация не изменяются.
+Патч отключает клиентское расписание pre/mid/post-roll, загрузку banner rules,
+рендеринг HTML/native/feed-баннеров и рекламные элементы рекомендаций, если для
+каждой точки найден однозначный fingerprint. Опциональный флаг `--ad-id`
+удаляет разрешения рекламного идентификатора. VAST/Media3-код остаётся в APK,
+а серверные SSAI-вставки и фактическое отсутствие рекламы на конкретном ролике
+требуют отдельной проверки. DRM, платный контент, подписки и серверная
+авторизация не изменяются.
 
 ### Сборка
 
@@ -52,11 +58,17 @@ node --test tests/cli.test.mjs
    node cli.mjs patch inputs/rustore-1.apk artifacts/rutube-local-no-ad-id.apk --ad-id
    ```
 
-5. Установите на отдельное устройство/эмулятор: `adb install artifacts/rutube-local.apk`. Для перехода с официальной подписи требуется удалить официальное приложение; собственный ключ нужно сохранить для обновлений.
+5. Установите на отдельное устройство/эмулятор: `adb install artifacts/rutube-local.apk`. Для варианта с отключённым рекламным ID добавьте `--ad-id` к команде патчинга. Для перехода с официальной подписи требуется удалить официальное приложение; собственный ключ нужно сохранить для обновлений.
 
 ### Android TV
 
-Цель: `ru.rutube.app` · `31.22.0.TV-general` · versionCode `412200002`. Для TV найден отдельный однозначный fingerprint ветки `Ljl->c(...)`, выбирающей пустой `ce4` вместо рекламного scheduler `p6g`. Локально собранный APK: `artifacts/RUTUBE-31.22.0-TV-general-local.apk` (артефакты исключены из Git). Подробности и SHA-256 находятся в [reports/tv-status.md](reports/tv-status.md).
+Цель: `ru.rutube.app` · `31.22.0.TV-general` · versionCode `412200002`. Для TV
+найдены fingerprints ветки `Ljl->c(...)`, banner-rule wrapper и feed-ad adapter;
+они отключают video scheduler, получение правил и отображение HTML/native
+баннеров. Локальные варианты: `artifacts/RUTUBE-31.22.0-TV-general-local-all-ads-v3.apk`
+и `artifacts/RUTUBE-31.22.0-TV-general-local-all-ads-no-ad-id-v3.apk`
+(артефакты исключены из Git). Подробности и SHA-256 находятся в
+[reports/tv-status.md](reports/tv-status.md) и [reports/tv-ad-surfaces.md](reports/tv-ad-surfaces.md).
 
 Установка на TV выполняется тем же способом через `adb install`, но официальную версию с другой подписью нужно удалить. Если устройство использует split APK, сначала нужен отдельный паспорт набора split-файлов.
 
@@ -80,7 +92,12 @@ Original APKs, modified APKs, signing keys, decompilations and temporary files a
 
 `ru.rutube.app` · `31.22.0-rustore` · versionCode `312200002`.
 
-The patch removes the client-side video-ad schedule only when an unambiguous fingerprint is found. The optional `--ad-id` flag removes the advertising ID from client configuration. DRM, paid content, subscriptions and server authorization are not modified.
+The patch disables the client-side pre/mid/post-roll schedule, banner-rule
+fetching, HTML/native/feed banner rendering and recommendation ad branches when
+an unambiguous fingerprint is found. The optional `--ad-id` flag removes
+advertising-ID permissions. VAST/Media3 code remains packaged; SSAI and actual
+ad absence on a given stream require runtime validation. DRM, paid content,
+subscriptions and server authorization are not modified.
 
 ### Build
 
@@ -110,7 +127,13 @@ Build output: `build/libs/rutube-adfree-0.1.0.mpp`.
 
 ### Android TV
 
-Target: `ru.rutube.app` · `31.22.0.TV-general` · versionCode `412200002`. A separate unique fingerprint was found in `Ljl->c(...)`: it forces the TV branch that selects the empty `ce4` implementation instead of the ad scheduler `p6g`. The locally signed APK is `artifacts/RUTUBE-31.22.0-TV-general-local.apk` (artifacts are excluded from Git). See [reports/tv-status.md](reports/tv-status.md) for hashes and details.
+Target: `ru.rutube.app` · `31.22.0.TV-general` · versionCode `412200002`. The
+TV bundle includes the unique `Ljl->c(...)` video-scheduler fingerprint plus
+banner-rule/feed-ad surface fingerprints. The locally signed APKs are
+`artifacts/RUTUBE-31.22.0-TV-general-local-all-ads-v3.apk` and the optional
+`...-no-ad-id-v3.apk` (artifacts are excluded from Git). See
+[reports/tv-status.md](reports/tv-status.md) and
+[reports/tv-ad-surfaces.md](reports/tv-ad-surfaces.md).
 
 ### Verification and limitations
 

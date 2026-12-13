@@ -37,4 +37,24 @@ fun main(args: Array<String>) {
     } else {
         println("Review changed registers and branches before enabling this APK.")
     }
+
+    val feed = classes.flatMap { clazz -> clazz.feedAdRenderCandidates().map { clazz to it } }
+    println("Feed ad renderers: ${feed.size}")
+    feed.forEach { (clazz, method) ->
+        println("Feed renderer: ${clazz.type}->${method.name}(${method.parameterTypes.joinToString("")})${method.returnType}")
+    }
+    val ruleFetches = classes.flatMap { clazz -> bannerRuleFetchCandidates(clazz).map { clazz to it } }
+    println("Banner rule fetch wrappers: ${ruleFetches.size}")
+    ruleFetches.forEach { (clazz, method) ->
+        println("Banner rules: ${clazz.type}->${method.name}(${method.parameterTypes.joinToString("")})${method.returnType}")
+    }
+    val recommendationBranches = classes.flatMap { clazz ->
+        clazz.methods.flatMap { method ->
+            recommendationAdBranchCandidates(method).map { method to it }
+        }
+    }
+    println("Recommendation ad branches: ${recommendationBranches.size}")
+    recommendationBranches.forEach { (method, index) ->
+        println("Recommendation branch: ${method.definingClass}->${method.name} at instruction $index")
+    }
 }
