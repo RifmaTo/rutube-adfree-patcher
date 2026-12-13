@@ -1,0 +1,40 @@
+plugins {
+    id 'org.jetbrains.kotlin.jvm' version '2.3.20'
+}
+
+repositories { mavenCentral() }
+
+def morpheJar = providers.gradleProperty('morpheJar').getOrElse('tools/morphe.jar')
+dependencies {
+    compileOnly files(morpheJar)
+    testImplementation files(morpheJar)
+    testImplementation 'junit:junit:4.13.2'
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+kotlin {
+    jvmToolchain(21)
+    compilerOptions.jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+}
+
+tasks.named('compileKotlin') {
+    doFirst {
+        if (!file(morpheJar).isFile()) {
+            throw new GradleException('Set -PmorpheJar to the pinned Morphe Desktop JAR.')
+        }
+    }
+}
+
+tasks.named('jar') {
+    archiveFileName = 'rutube-adfree-0.1.0.mpp'
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+    manifest {
+        attributes('Name': 'RUTUBE AdFree Patcher', 'Version': '0.1.0', 'License': 'GPL-3.0-only')
+    }
+}
+
