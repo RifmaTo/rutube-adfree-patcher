@@ -40,7 +40,7 @@ banner-rule wrapper (`Ly11;->b(Ljava/lang/String;Lfy2;)Ljava/lang/Object;`).
 
 ### Установка и незавершённые проверки
 
-Файл `artifacts/RUTUBE-31.22.0-TV-general-local-all-ads-v3.apk` создаётся локально и намеренно исключён из Git. Предыдущий TV-профиль запускался на временном Android TV 36 x86_64 эмуляторе, но именно расширенный v3-профиль на устройстве ещё не запускался. Поэтому **NOT TESTED** остаются авторизация, воспроизведение коротких/длинных видео, перемотка, качество, полноэкранный режим, рекламные паузы, потеря сети и 60-минутный прогон.
+Файл `artifacts/RUTUBE-31.22.0-TV-general-local-all-ads-v3.apk` создаётся локально и намеренно исключён из Git. На физическом TV `MiTV-MOSR1` по ADB удалена установленная версия `31.11.0.TV-general`, установлен `31.22.0.TV-general`, `MainActivity` выведена на передний план; после запуска `FATAL EXCEPTION` приложения не найден — **PASS**. **NOT TESTED** остаются авторизация, воспроизведение коротких/длинных видео, перемотка, качество, полноэкранный режим, рекламные паузы, потеря сети и 60-минутный прогон.
 
 ## English
 
@@ -83,8 +83,9 @@ Executed locally:
 ### Installation and pending validation
 
 `artifacts/RUTUBE-31.22.0-TV-general-local-all-ads-v3.apk` is generated locally
-and deliberately excluded from Git. The previous TV profile launched on a
-temporary Android TV 36 x86_64 emulator, but the expanded v3 profile itself
-has not been launched on a device yet. Login, playback, seeking, quality,
-fullscreen, ad pauses, offline behavior and the 60-minute run remain
-**NOT TESTED**.
+and deliberately excluded from Git. On a physical `MiTV-MOSR1` over ADB, the
+installed `31.11.0.TV-general` package was removed,
+`31.22.0.TV-general` was installed, and `MainActivity` came to the foreground;
+no app `FATAL EXCEPTION` was found after launch — **PASS**. Login, playback,
+seeking, quality, fullscreen, ad pauses, offline behavior and the 60-minute run
+remain **NOT TESTED**.

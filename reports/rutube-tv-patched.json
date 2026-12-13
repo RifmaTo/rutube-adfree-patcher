@@ -9,6 +9,6 @@
   "abis": ["arm64-v8a", "armeabi-v7a", "x86", "x86_64"],
   "patch": ["Disable client video ad scheduling", "Disable banner ad surfaces"],
   "changedClasses": ["Ljl;", "Lru/rutube/rutubecore/ui/adapter/feed/ads/a;", "Ly11;"],
-  "launchValidation": "NOT TESTED for expanded v3 profile; previous video-only profile PASS on temporary Android TV 36 x86_64 emulator",
+  "launchValidation": "PASS on physical MiTV-MOSR1 over ADB; MainActivity foreground, no app FATAL EXCEPTION after launch",
   "playbackValidation": "NOT TESTED"
 }

@@ -54,9 +54,9 @@
 | Сценарий | Оригинал | TV-патч |
 | --- | --- | --- |
 | Проверка package/version/versionCode/ABI | PASS | PASS |
-| Установка APK | PASS | PASS |
-| Запуск `MainActivity` | PASS | PASS |
-| `FATAL EXCEPTION` приложения после запуска | PASS, не найдено | PASS, не найдено |
+| Установка APK | PASS | PASS на физическом TV `MiTV-MOSR1` |
+| Запуск `MainActivity` | PASS | PASS, выведена на передний план на физическом TV |
+| `FATAL EXCEPTION` приложения после запуска | PASS, не найдено | PASS, не найдено после запуска |
 | Воспроизведение короткого видео | NOT TESTED | NOT TESTED |
 | Воспроизведение длинного видео | NOT TESTED | NOT TESTED |
 | Перемотка, качество, fullscreen | NOT TESTED | NOT TESTED |
