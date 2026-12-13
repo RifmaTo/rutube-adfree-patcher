@@ -14,10 +14,13 @@ import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
+import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
+import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 import org.w3c.dom.Element
 
 private const val EXO_PLAYER = "Landroidx/media3/exoplayer/ExoPlayer;"
@@ -26,7 +29,10 @@ private val rutube = Compatibility(
     name = "RUTUBE",
     packageName = "ru.rutube.app",
     apkFileType = ApkFileType.APK,
-    targets = listOf(AppTarget(version = "31.22.0-rustore", isExperimental = true)),
+    targets = listOf(
+        AppTarget(version = "31.22.0-rustore", isExperimental = true),
+        AppTarget(version = "31.22.0.TV-general", isExperimental = true),
+    ),
 )
 
 internal fun <T> uniqueMatch(matches: List<T>, label: String): T =
@@ -37,6 +43,15 @@ private fun Instruction.stringReference(): String? =
 
 private fun Instruction.methodReference(): MethodReference? =
     (this as? ReferenceInstruction)?.reference as? MethodReference
+
+private fun Instruction.typeReference(): String? =
+    ((this as? ReferenceInstruction)?.reference as? TypeReference)?.type
+
+private fun Instruction.registers(): List<Int> = when (this) {
+    is FiveRegisterInstruction -> listOf(registerC, registerD, registerE, registerF, registerG).take(registerCount)
+    is RegisterRangeInstruction -> (startRegister until startRegister + registerCount).toList()
+    else -> emptyList()
+}
 
 internal fun Method.hasPlaylistMarkers(): Boolean {
     if (name != "toString" || returnType != "Ljava/lang/String;" || parameterTypes.isNotEmpty()) return false
@@ -62,6 +77,36 @@ internal fun isAdSelector(method: Method, playlistType: String): Boolean {
     return adConstructors.size == 1 && instructions.count { it.opcode == Opcode.RETURN_OBJECT } == 2
 }
 
+/**
+ * TV builds select the no-ad implementation by branching on the playlist
+ * object before constructing the ad scheduler. The method is deliberately
+ * fingerprinted by its control-flow and constructor signature, not by its
+ * obfuscated class or method name.
+ */
+internal fun tvAdScheduleBranchCandidates(method: Method, playlistType: String): List<Int> {
+    val instructions = method.implementation?.instructions?.toList() ?: return emptyList()
+    val constructors = instructions.withIndex().mapNotNull { (index, instruction) ->
+        if (instruction.opcode != Opcode.INVOKE_DIRECT) return@mapNotNull null
+        val reference = instruction.methodReference() ?: return@mapNotNull null
+        if (reference.name != "<init>" || reference.parameterTypes.map(CharSequence::toString) !=
+            listOf("Ljava/lang/String;", playlistType, EXO_PLAYER)
+        ) return@mapNotNull null
+        Triple(index, reference, instruction.registers())
+    }
+    return instructions.withIndex().mapNotNull { (branchIndex, instruction) ->
+        val branch = instruction as? OneRegisterInstruction ?: return@mapNotNull null
+        if (branch.opcode != Opcode.IF_NEZ) return@mapNotNull null
+        val match = constructors.singleOrNull { (constructorIndex, reference, registers) ->
+            constructorIndex > branchIndex &&
+                registers.getOrNull(2) == branch.registerA &&
+                instructions.subList(branchIndex + 1, constructorIndex).any {
+                    it.opcode == Opcode.NEW_INSTANCE && it.typeReference() == reference.definingClass
+                }
+        } ?: return@mapNotNull null
+        match.first.let { branchIndex }
+    }
+}
+
 @Suppress("unused")
 val disableClientVideoAdsPatch = bytecodePatch(
     name = "Disable client video ad scheduling",
@@ -81,16 +126,38 @@ val disableClientVideoAdsPatch = bytecodePatch(
         classDefForEach { clazz ->
             clazz.methods.filterTo(selectors) { isAdSelector(it, playlistType) }
         }
-        val selector = uniqueMatch(selectors, "Client video ad selector")
-        val owner = mutableClassDefBy(selector.definingClass)
-        val mutable = uniqueMatch(owner.methods.filter {
-            it.name == selector.name && it.parameterTypes == selector.parameterTypes &&
-                it.returnType == selector.returnType
-        }, "Mutable client video ad selector")
+        if (selectors.size == 1) {
+            val selector = selectors.single()
+            val owner = mutableClassDefBy(selector.definingClass)
+            val mutable = uniqueMatch(owner.methods.filter {
+                it.name == selector.name && it.parameterTypes == selector.parameterTypes &&
+                    it.returnType == selector.returnType
+            }, "Mutable client video ad selector")
 
-        val first = mutable.implementation!!.instructions.first() as OneRegisterInstruction
-        mutable.addInstruction(0, "const/16 v${first.registerA}, 0x0")
-        println("Client video ad selector: ${selector.definingClass}->${selector.name}; playlist=$playlistType.")
+            val first = mutable.implementation!!.instructions.first() as OneRegisterInstruction
+            mutable.addInstruction(0, "const/16 v${first.registerA}, 0x0")
+            println("Client video ad selector: ${selector.definingClass}->${selector.name}; playlist=$playlistType.")
+        } else if (selectors.isEmpty()) {
+            val tvBranches = mutableListOf<Pair<Method, Int>>()
+            classDefForEach { clazz ->
+                clazz.methods.forEach { method ->
+                    tvAdScheduleBranchCandidates(method, playlistType).forEach { index ->
+                        tvBranches += method to index
+                    }
+                }
+            }
+            val (method, branchIndex) = uniqueMatch(tvBranches, "TV client video ad branch")
+            val owner = mutableClassDefBy(method.definingClass)
+            val mutable = uniqueMatch(owner.methods.filter {
+                it.name == method.name && it.parameterTypes == method.parameterTypes &&
+                    it.returnType == method.returnType
+            }, "Mutable TV client video ad branch")
+            val branch = mutable.implementation!!.instructions.toList()[branchIndex] as OneRegisterInstruction
+            mutable.addInstruction(branchIndex, "const/4 v${branch.registerA}, 0x0")
+            println("TV client video ad branch: ${method.definingClass}->${method.name}; playlist=$playlistType.")
+        } else {
+            throw PatchException("Client video ad selector: expected one mobile selector or one TV branch, found ${selectors.size} selectors.")
+        }
     }
 }
 
