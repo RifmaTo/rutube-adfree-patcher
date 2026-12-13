@@ -69,6 +69,7 @@ node --test tests/cli.test.mjs
 и `artifacts/RUTUBE-31.22.0-TV-general-local-all-ads-no-ad-id-v3.apk`
 (артефакты исключены из Git). Подробности и SHA-256 находятся в
 [reports/tv-status.md](reports/tv-status.md) и [reports/tv-ad-surfaces.md](reports/tv-ad-surfaces.md).
+Полная инструкция самостоятельной установки через ADB: [INSTALL_TV.md](INSTALL_TV.md).
 
 Установка на TV выполняется тем же способом через `adb install`, но официальную версию с другой подписью нужно удалить. Если устройство использует split APK, сначала нужен отдельный паспорт набора split-файлов.
 
@@ -133,7 +134,8 @@ banner-rule/feed-ad surface fingerprints. The locally signed APKs are
 `artifacts/RUTUBE-31.22.0-TV-general-local-all-ads-v3.apk` and the optional
 `...-no-ad-id-v3.apk` (artifacts are excluded from Git). See
 [reports/tv-status.md](reports/tv-status.md) and
-[reports/tv-ad-surfaces.md](reports/tv-ad-surfaces.md).
+[reports/tv-ad-surfaces.md](reports/tv-ad-surfaces.md). Full ADB installation
+steps are in [INSTALL_TV.md](INSTALL_TV.md).
 
 ### Verification and limitations
 
